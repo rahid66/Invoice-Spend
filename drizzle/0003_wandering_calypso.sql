@@ -1,0 +1,1 @@
+ALTER TABLE `users_settings` ADD `show_converted_totals` integer DEFAULT false NOT NULL;
