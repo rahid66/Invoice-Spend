@@ -1,8 +1,23 @@
 # Expense Invoice Manager
 
-A private, single-user web app that runs only on this Mac at [http://127.0.0.1:3000](http://127.0.0.1:3000). It will connect to Gmail with read-only access, find billing emails, extract invoices and receipts locally, and store them in SQLite.
+A private, single-user web app that runs only on this Mac at [http://127.0.0.1:3000](http://127.0.0.1:3000). It connects to Gmail with read-only access, finds billing emails, extracts invoices and receipts locally, and stores them in SQLite.
 
 There is no login page. Google OAuth is used only when you click **Connect Gmail**.
+
+## The problem
+
+I want to automatically track all the money I spend on vendors.
+
+Invoices and payment receipts arrive by email. Checking Gmail by hand, copying amounts, and adding them up is slow, and payments are easy to miss. I do not want manual entry to be the main workflow.
+
+This app is built to:
+
+- Connect to Gmail and find invoices, receipts, and payment confirmation emails
+- Extract vendor, amount, date, and related details from those emails
+- Organize spend by vendor so I can see what I paid
+- Keep the data private on this Mac
+
+Gmail access is read-only. The app never sends, deletes, labels, or replies to mail.
 
 ## Requirements
 
