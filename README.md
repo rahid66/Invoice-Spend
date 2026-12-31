@@ -1,47 +1,86 @@
-# Expense Invoice Manager
+# Invoice Spend
 
-A private, single-user web app that runs only on this Mac at [http://127.0.0.1:3000](http://127.0.0.1:3000). It connects to Gmail with read-only access, finds billing emails, extracts invoices and receipts locally, and stores them in SQLite.
+Track vendor spend from Gmail invoices. A private local app. Data stays on this Mac.
 
-There is no login page. Google OAuth is used only when you click **Connect Gmail**.
+![Invoice Spend preview](docs/invoice-spend.png)
+
+Invoice Spend is a single-user web app that finds invoices, receipts, and payment emails in Gmail, extracts the billing details locally, and shows what you paid each vendor.
+
+There is no hosted demo and no app login. The app runs only at [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
 ## The problem
 
-I want to automatically track all the money I spend on vendors.
+Invoices and payment receipts arrive by email. Checking Gmail by hand, copying amounts, and adding them up is slow, and payments are easy to miss.
 
-Invoices and payment receipts arrive by email. Checking Gmail by hand, copying amounts, and adding them up is slow, and payments are easy to miss. I do not want manual entry to be the main workflow.
+Invoice Spend is built to:
 
-This app is built to:
+- Find billing emails without reading the rest of the inbox
+- Extract vendor, amount, date, and related details
+- Organize paid spend by vendor
+- Keep financial data private on this Mac
 
-- Connect to Gmail and find invoices, receipts, and payment confirmation emails
-- Extract vendor, amount, date, and related details from those emails
-- Organize spend by vendor so I can see what I paid
-- Keep the data private on this Mac
+## Features
 
-Gmail access is read-only. The app never sends, deletes, labels, or replies to mail.
+- **Read-only Gmail connect.** Google OAuth is used only when you click **Connect Gmail**. The app requests `openid`, `email`, and `gmail.readonly`. It never sends, deletes, labels, or replies to mail.
+- **Billing search.** Gmail returns only messages that look like invoices, receipts, or payment confirmations. Unrelated mail is never fetched or stored.
+- **Local extraction.** Email HTML, PDF text, and scanned PDFs are parsed on this Mac. OCR runs locally with Tesseract when a PDF has no useful text layer.
+- **Review queue.** High-confidence extracts save automatically. Uncertain items wait in Review so you can confirm, edit, or reject them.
+- **Vendor spend.** The home page lists each vendor, subscription or one-time type, transaction count, and total paid spend in rupees. USD payments are converted, then added into one amount.
+- **Duplicate protection.** The same payment is not counted twice when an invoice and a receipt both arrive.
+- **Local backup and delete.** Settings can export a local backup and delete financial data. Disconnect Gmail is a separate action.
+
+## Privacy
+
+- The dev and start scripts bind to `127.0.0.1`, so the app is reachable from this Mac only.
+- Invoices, receipts, and the SQLite database stay in the local `data/` folder. Git ignores that folder.
+- Gmail tokens are encrypted at rest with AES-256-GCM. A stolen database file is not enough to read those tokens without `TOKEN_ENCRYPTION_KEY`.
+- Only the Gmail address in `ALLOWED_GOOGLE_EMAIL` can connect.
+- Currency conversion sends only currency codes to Frankfurter. Invoice text, amounts, and vendor names never leave this Mac.
+
+## How it works
+
+1. Connect Gmail from Settings.
+2. Run the first sync. That import looks back 12 months.
+3. The app classifies each candidate, extracts fields, and scores confidence.
+4. Clear items become expenses. Unclear items go to Review.
+5. Open Vendors to see paid spend by vendor. Click a vendor to see each payment.
+
+After the first sync, later syncs can run every 30 minutes while the local app is open.
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| App | Next.js, React, TypeScript |
+| UI | Tailwind CSS |
+| Database | SQLite with Drizzle ORM |
+| Email | Gmail API, Google OAuth, Mailparser |
+| Documents | unpdf, Tesseract.js |
+| Money | Integer minor units, Frankfurter rates |
+| Tests | Vitest |
+
+Amounts are stored as integer minor units (paise or cents) plus an ISO currency code such as `INR` or `USD`. That avoids floating-point rounding errors.
 
 ## Requirements
 
 - Node.js 22 or newer
 - npm
+- A Google Cloud project, when you are ready to connect Gmail
 
 ## Run locally
 
 ```bash
 npm install
+cp .env.example .env.local
+npm run db:setup
 npm run dev
 ```
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
-The dev and start scripts bind to `127.0.0.1`, so the app is reachable from this Mac only.
+The first screens can run before Gmail is connected. Fill in `.env.local` before you click **Connect Gmail**.
 
 ## Environment
-
-Copy the template and fill in values when you are ready to connect Gmail:
-
-```bash
-cp .env.example .env.local
-```
 
 | Variable | Purpose |
 | --- | --- |
@@ -60,11 +99,11 @@ Never commit `.env.local`.
 
 ## Google Cloud setup
 
-Do this once, before connecting Gmail. The first coding steps can run without it.
+Do this once, before connecting Gmail.
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
 2. Configure the OAuth consent screen in **Personal** mode. Personal mode is locked to the Google account that created it and does not need app verification.
-3. Enable the **Gmail API** in that same project. Enabling it in a different Cloud project does not help. Connect Gmail can store tokens before this is done, but Settings cannot talk to Gmail until the API is enabled.
+3. Enable the **Gmail API** in that same project.
 4. Create an OAuth client of type **Web application**.
 5. Add this authorized redirect URI:
 
@@ -74,32 +113,24 @@ Do this once, before connecting Gmail. The first coding steps can run without it
 
 6. Copy the client ID, client secret, and your Gmail address into `.env.local`.
 
-This OAuth client is for **Connect Gmail**, not for opening the app. The app requests `openid`, `email`, and `https://www.googleapis.com/auth/gmail.readonly`. It never sends, deletes, labels, or replies to mail.
+This OAuth client is for **Connect Gmail**, not for opening the app.
 
-## Database
+## Pages
 
-Create or update the SQLite tables, then seed starter categories:
-
-```bash
-npm run db:setup
-```
-
-The app also applies migrations on startup. Amounts are stored as integer minor units (paise or cents) plus an ISO currency code such as `INR` or `USD`. That avoids floating-point rounding errors.
+| Path | Purpose |
+| --- | --- |
+| `/` | Vendors and total paid spend |
+| `/vendors/[id]` | One vendor's payments |
+| `/review` | Confirm, edit, or reject uncertain extracts |
+| `/settings` | Connect Gmail, sync, backup, and delete local data |
 
 ## Local data
 
 - Database file: `data/app.db`
 - Invoice and receipt files: `data/files/`
-- Both paths are created at runtime and ignored by git
+- Backups: `data/backups/`
 
-## Pages
-
-- `/` Vendors
-- `/vendors/[id]` One vendor's payments
-- `/review` Review
-- `/settings` Settings
-
-The app opens on Vendors. There is no login screen. Old `/vendors` links go to `/`.
+These paths are created at runtime and ignored by git.
 
 ## Tests
 
@@ -109,6 +140,9 @@ npm test
 
 These tests cover parser field extraction, duplicate matching, and currency math. They do not call Gmail or Frankfurter.
 
-## Current status
+## Current limits
 
-The app opens on Vendors. Paid spend is shown in rupees, with USD converted through Frankfurter. Only currency codes are sent. Settings can export a local backup and delete financial data. Disconnect Gmail remains a separate action. Earlier work remains in place: local Next.js app, SQLite schema, app shell, Gmail connect/disconnect, billing search, local extraction with Review, and expense linking without double counting.
+- One user, one Mac, no hosted version
+- First import covers the last 12 months
+- Vendor totals are shown in rupees
+- Extraction is local and rule-based, so some emails still need Review
