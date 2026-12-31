@@ -2,7 +2,7 @@
 
 Track vendor spend from Gmail invoices. A private local app. Data stays on this Mac.
 
-![Invoice Spend preview](docs/invoice-spend.png)
+![Invoice Spend preview](docs/invoice-spend-preview.png)
 
 Invoice Spend is a single-user web app that finds invoices, receipts, and payment emails in Gmail, extracts the billing details locally, and shows what you paid each vendor.
 
