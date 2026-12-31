@@ -14,7 +14,7 @@ I want to track Invoices and payment receipts arrive by email. Checking Gmail by
 
 Invoice Spend is built to:
 
-- Find invoice emails without looking the rest of the inbox
+- Find invoice emails without walking in the rest of the inbox
 - Extract vendor, amount, date, and related details
 - Organize paid spend by vendor
 - Keep financial data private on my Mac
@@ -23,15 +23,15 @@ Invoice Spend is built to:
 
 - **Read-only Gmail connect.** Google OAuth is used only when you click **Connect Gmail**. The app requests `openid`, `email`, and `gmail.readonly`. It never sends, deletes, labels, or replies to mail.
 - **Billing search.** Gmail returns only messages that look like invoices, receipts, or payment confirmations. Unrelated mail is never fetched or stored.
-- **Local extraction.** Email HTML, PDF text, and scanned PDFs are parsed on this Mac. OCR runs locally with Tesseract when a PDF has no useful text layer.
-- **Review queue.** High-confidence extracts save automatically. Uncertain items wait in Review so you can confirm, edit, or reject them.
+- **Local extraction.** Email HTML, PDF text, and scanned PDFs are parsed on my Mac. OCR runs locally with Tesseract when a PDF has no useful text layer.
+- **Review queue.** High-confidence extracts save automatically. Uncertain items wait in Review so i can confirm, edit, or reject them.
 - **Vendor spend.** The home page lists each vendor, subscription or one-time type, transaction count, and total paid spend in rupees. USD payments are converted, then added into one amount.
 - **Duplicate protection.** The same payment is not counted twice when an invoice and a receipt both arrive.
 - **Local backup and delete.** Settings can export a local backup and delete financial data. Disconnect Gmail is a separate action.
 
 ## Privacy
 
-- The dev and start scripts bind to `127.0.0.1`, so the app is reachable from this Mac only.
+- The dev and start scripts bind to `127.0.0.1`, so the app is reachable from my Mac only.
 - Invoices, receipts, and the SQLite database stay in the local `data/` folder. Git ignores that folder.
 - Gmail tokens are encrypted at rest with AES-256-GCM. A stolen database file is not enough to read those tokens without `TOKEN_ENCRYPTION_KEY`.
 - Only the Gmail address in `ALLOWED_GOOGLE_EMAIL` can connect.
