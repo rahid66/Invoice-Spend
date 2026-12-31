@@ -4,17 +4,17 @@ Track vendor spend from Gmail invoices. A private local app. Data stays on my Ma
 
 ![Invoice Spend preview](docs/invoice-spend-preview.png)
 
-Invoice Spend is a single-user web app that finds invoices, receipts, and payment emails in Gmail, extracts the billing details locally, and shows what i paid each vendor.
+Invoice Spend is a single-user web app that finds invoices, receipts, and payment emails in Gmail, extracts the billing details locally, and shows what I paid each vendor.
 
 There is no hosted demo and no app login. The app runs only at [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
 ## The problem
 
-I want to track Invoices and payment receipts arrive by email. Checking Gmail by hand, copying amounts, and adding them up is slow, and payments are easy to miss. So i built Invoice Spend.
+Invoices and payment receipts arrive by email. Checking Gmail by hand, copying amounts, and adding them up is slow, and payments are easy to miss. I built Invoice Spend to track that spend without the manual work.
 
 Invoice Spend is built to:
 
-- Find invoice emails without walking in the rest of the inbox
+- Find invoice emails without reading the rest of the inbox
 - Extract vendor, amount, date, and related details
 - Organize paid spend by vendor
 - Keep financial data private on my Mac
@@ -24,7 +24,7 @@ Invoice Spend is built to:
 - **Read-only Gmail connect.** Google OAuth is used only when you click **Connect Gmail**. The app requests `openid`, `email`, and `gmail.readonly`. It never sends, deletes, labels, or replies to mail.
 - **Billing search.** Gmail returns only messages that look like invoices, receipts, or payment confirmations. Unrelated mail is never fetched or stored.
 - **Local extraction.** Email HTML, PDF text, and scanned PDFs are parsed on my Mac. OCR runs locally with Tesseract when a PDF has no useful text layer.
-- **Review queue.** High-confidence extracts save automatically. Uncertain items wait in Review so i can confirm, edit, or reject them.
+- **Review queue.** High-confidence extracts save automatically. Uncertain items wait in Review so I can confirm, edit, or reject them.
 - **Vendor spend.** The home page lists each vendor, subscription or one-time type, transaction count, and total paid spend in rupees. USD payments are converted, then added into one amount.
 - **Duplicate protection.** The same payment is not counted twice when an invoice and a receipt both arrive.
 - **Local backup and delete.** Settings can export a local backup and delete financial data. Disconnect Gmail is a separate action.
