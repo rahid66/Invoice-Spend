@@ -1,23 +1,23 @@
 # Invoice Spend
 
-Track vendor spend from Gmail invoices. A private local app. Data stays on this Mac.
+Track vendor spend from Gmail invoices. A private local app. Data stays on my Mac.
 
 ![Invoice Spend preview](docs/invoice-spend-preview.png)
 
-Invoice Spend is a single-user web app that finds invoices, receipts, and payment emails in Gmail, extracts the billing details locally, and shows what you paid each vendor.
+Invoice Spend is a single-user web app that finds invoices, receipts, and payment emails in Gmail, extracts the billing details locally, and shows what i paid each vendor.
 
 There is no hosted demo and no app login. The app runs only at [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
 ## The problem
 
-Invoices and payment receipts arrive by email. Checking Gmail by hand, copying amounts, and adding them up is slow, and payments are easy to miss.
+I want to track Invoices and payment receipts arrive by email. Checking Gmail by hand, copying amounts, and adding them up is slow, and payments are easy to miss. So i built Invoice Spend.
 
 Invoice Spend is built to:
 
-- Find billing emails without reading the rest of the inbox
+- Find invoice emails without looking the rest of the inbox
 - Extract vendor, amount, date, and related details
 - Organize paid spend by vendor
-- Keep financial data private on this Mac
+- Keep financial data private on my Mac
 
 ## Features
 
